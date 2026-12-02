@@ -85,6 +85,9 @@ vendor/bin/pint      # padroniza a formatação do código
 npm run build        # build de produção do CSS/JS
 ```
 
+Testes de ponta a ponta no navegador, com vídeo de cada teste (cálculo do orçamento e verificação pública do laudo):
+ver [`tests/e2e`](tests/e2e/README.md).
+
 ## Estrutura
 
 ```

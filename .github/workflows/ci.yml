@@ -29,6 +29,47 @@ jobs:
         if: failure()
         run: php tests/anotar-falhas.php junit.xml
 
+  # Testes de ponta a ponta no navegador (tests/e2e), com vídeo de cada teste guardado como artefato.
+  e2e:
+    name: Testes E2E (vídeo)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, mbstring, intl
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tests/e2e/package-lock.json
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci
+      - run: npm run build
+      - run: cp .env.example .env && php artisan key:generate
+      - run: touch database/database.sqlite && php artisan migrate --seed --force
+      - name: Subir o sistema
+        run: |
+          php artisan serve --host=127.0.0.1 --port=8000 > storage/logs/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/login > /dev/null && break; sleep 1; done
+      - working-directory: tests/e2e
+        run: npm ci && npx playwright install --with-deps chromium
+      - working-directory: tests/e2e
+        run: npx playwright test
+      - name: Guardar vídeos e relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: videos-testes-e2e
+          path: |
+            tests/e2e/videos/
+            tests/e2e/relatorio/
+          retention-days: 30
+
   # Mesmos testes no PostgreSQL, o banco usado na publicação.
   postgres:
     runs-on: ubuntu-latest
