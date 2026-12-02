@@ -12,7 +12,20 @@ de baixo da tela que diz o passo em andamento.
 | `testes/01-calculo-orcamento.spec.js` | **Caso de erro: orçamento sem itens.** Tenta salvar um orçamento só com cliente e tipo de amostra. O sistema recusa com "Adicione ao menos um pacote ou parâmetro." e nenhum orçamento novo aparece na lista. | UC08 (`OrcamentoRequest`: `itens` obrigatório) |
 | `testes/02-verificacao-laudo.spec.js` | **Verificação pública do laudo.** O Analista abre um laudo emitido e anota o código de verificação (o mesmo impresso ao lado do QR Code). Depois de sair do sistema, a página pública `/verificar-laudo` confirma "Laudo autêntico e vigente" com o mesmo número. O mesmo código com o último caractere trocado, e um código inexistente, são recusados com "Laudo não encontrado". | UC28, RF55, RN57 |
 
-## Vídeos
+## Relatório e vídeos
+
+O relatório da última execução está versionado em [`relatorio/`](relatorio): uma página com os 3 testes, a lista de
+passos de cada um (com o tempo de cada passo), a imagem da tela final e o vídeo embutido. É a forma mais prática de
+apresentar. Para abrir, nesta pasta:
+
+```bash
+npm install
+npx playwright show-report relatorio   # abre no navegador
+```
+
+(Também dá para abrir `relatorio/index.html` direto no navegador.)
+
+Os vídeos também ficam soltos em [`videos/`](videos) (MP4, 1280×720):
 
 Os vídeos da última execução ficam em [`videos/`](videos) (MP4, 1280×720):
 
@@ -20,7 +33,7 @@ Os vídeos da última execução ficam em [`videos/`](videos) (MP4, 1280×720):
 - `01-calculo-orcamento--nao-permite-salvar-orcamento-sem-itens.mp4`
 - `02-verificacao-laudo--codigo-do-laudo-emitido-...mp4`
 
-A cada execução os vídeos são gravados de novo. Sem o `ffmpeg` instalado, ficam em `.webm` (abre no Chrome, Edge,
+A cada execução o relatório e os vídeos são gravados de novo. Sem o `ffmpeg` instalado, ficam em `.webm` (abre no Chrome, Edge,
 Firefox e VLC). No GitHub, o job **Testes E2E (vídeo)** do CI roda os mesmos testes a cada push e deixa os vídeos para
 download em *Artifacts*, na página da execução (aba Actions).
 
@@ -41,8 +54,7 @@ npx playwright install chromium   # só na primeira vez
 npx playwright test
 ```
 
-O resultado aparece no terminal; os vídeos vão para `videos/` e o relatório em HTML (com vídeo e passos de cada
-teste) abre com `npx playwright show-report relatorio`.
+O resultado aparece no terminal; os vídeos vão para `videos/` e o relatório para `relatorio/`.
 
 Opções:
 
@@ -61,5 +73,6 @@ tests/e2e/
   playwright.config.js   Configuração: endereço, vídeo, resolução, velocidade
   apoio.js               Login, legenda do vídeo e gravação do vídeo em videos/
   testes/                Os testes
+  relatorio/             Relatório HTML da última execução, com passos e vídeos (versionado)
   videos/                Vídeos da última execução (versionados)
 ```

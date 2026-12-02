@@ -29,7 +29,7 @@ export const test = base.extend({
         await video.saveAs(`${destino}.webm`);
         try {
             execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${destino}.webm`,
-                '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-movflags', '+faststart', `${destino}.mp4`]);
+                '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-movflags', '+faststart', `${destino}.mp4`], { stdio: 'ignore' });
             rmSync(`${destino}.webm`);
         } catch {
             // Sem ffmpeg: fica o .webm (abre no Chrome, Edge, Firefox e VLC).
@@ -41,15 +41,14 @@ export { expect };
 export const SENHA = process.env.SENHA_EXEMPLO ?? 'Admin12345';
 
 /**
- * Mostra uma legenda no topo da tela, que aparece no vídeo, e registra o passo no relatório.
- * A legenda é guardada no sessionStorage para continuar visível depois de mudar de página.
+ * Mostra uma legenda no rodapé da tela, que aparece no vídeo, e registra o passo no relatório.
  */
 export async function passo(page, texto, acao, pausa = Number(process.env.PAUSA ?? 1200)) {
-    await page.evaluate((t) => {
-        sessionStorage.setItem('legenda-e2e', t);
-        window.__mostrarLegenda?.(t);
-    }, texto).catch(() => {});
     return base.step(texto, async () => {
+        page.__definirLegenda?.(texto);
+        if (page.url() !== 'about:blank') {
+            await page.evaluate((t) => window.__mostrarLegenda?.(t), texto);
+        }
         await acao?.();
         await page.waitForTimeout(pausa);
     });
@@ -60,8 +59,11 @@ export async function resultado(page, texto) {
     await passo(page, texto, null, 4000);
 }
 
-/** Instala a legenda em todas as páginas abertas pelo teste. */
+/** Instala a legenda em todas as páginas abertas pelo teste; o texto atual vem do próprio teste a cada página. */
 export async function prepararLegenda(page, titulo) {
+    let atual = '';
+    page.__definirLegenda = (texto) => (atual = texto);
+    await page.exposeFunction('__legendaAtual', () => atual);
     await page.addInitScript((tituloTeste) => {
         // O texto vai em ::after (CSS), e não no conteúdo da página, para não interferir nas buscas dos testes.
         window.__mostrarLegenda = (texto) => {
@@ -80,8 +82,8 @@ export async function prepararLegenda(page, titulo) {
             }
             caixa.dataset.texto = texto;
         };
-        document.addEventListener('DOMContentLoaded', () => {
-            const texto = sessionStorage.getItem('legenda-e2e');
+        document.addEventListener('DOMContentLoaded', async () => {
+            const texto = await window.__legendaAtual();
             if (texto) window.__mostrarLegenda(texto);
         });
     }, titulo);
