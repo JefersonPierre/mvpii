@@ -19,21 +19,13 @@ use Illuminate\Support\Facades\Auth;
 // emitido, passando pelos mesmos serviços das telas (RN53: quem libera não é quem lançou).
 class ResultadosExemploSeeder extends Seeder
 {
+    /** Código de verificação do laudo de exemplo (página pública /verificar). */
+    public const CODIGO = 'PRMV-VGNT-26';
+
     public function run(AgendamentoColetas $agendamento, RegistroColetas $registro, RecebimentoAmostras $recebimento,
         ResultadosAmostras $resultados, EmissaoLaudos $laudos): void
     {
-        $config = Configuracao::atual();
-        if (! $config->laudoConfigurado()) {
-            $config->update([
-                'laboratorio_nome' => $config->laboratorio_nome ?: 'Laboratório IQA – Análises de Água',
-                'laboratorio_endereco' => $config->laboratorio_endereco ?: 'Av. Francisco Glicério, 1500 – Centro, Campinas/SP',
-                'laboratorio_telefone' => $config->laboratorio_telefone ?: '1932310000',
-                'laboratorio_latitude' => -22.9064,
-                'laboratorio_longitude' => -47.0616,
-                'responsavel_tecnico' => 'Mariana Souza',
-                'registro_profissional' => 'CRQ-IV 04123456',
-            ]);
-        }
+        self::configurarLaboratorio();
 
         $admin = Usuario::query()->orderBy('id')->first();
         $coletor = Usuario::where('email', 'coletor@laboratorio.local')->first();
@@ -78,7 +70,24 @@ class ResultadosExemploSeeder extends Seeder
 
         Auth::setUser($admin);
         $resultados->liberar($amostra);
-        $laudos->emitir(collect([$amostra]));
+        $laudos->usarCodigos([self::CODIGO])->emitir(collect([$amostra]));
         Auth::logout();
+    }
+
+    /** Dados do laboratório e do responsável técnico, impressos no laudo (também usados pelo SituacoesExemploSeeder). */
+    public static function configurarLaboratorio(): void
+    {
+        $config = Configuracao::atual();
+        if (! $config->laudoConfigurado()) {
+            $config->update([
+                'laboratorio_nome' => $config->laboratorio_nome ?: 'Laboratório IQA – Análises de Água',
+                'laboratorio_endereco' => $config->laboratorio_endereco ?: 'Av. Francisco Glicério, 1500 – Centro, Campinas/SP',
+                'laboratorio_telefone' => $config->laboratorio_telefone ?: '1932310000',
+                'laboratorio_latitude' => -22.9064,
+                'laboratorio_longitude' => -47.0616,
+                'responsavel_tecnico' => 'Mariana Souza',
+                'registro_profissional' => 'CRQ-IV 04123456',
+            ]);
+        }
     }
 }

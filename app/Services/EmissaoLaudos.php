@@ -26,10 +26,26 @@ class EmissaoLaudos
     /** Sem letras e números parecidos (0/O, 1/I), para o código ser digitado na verificação. */
     private const ALFABETO_CODIGO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
+    /** @var list<string> códigos definidos de antemão, usados só pelos dados de demonstração (ver usarCodigos). */
+    private array $codigosDefinidos = [];
+
     public function __construct(
         private readonly AgendamentoColetas $agendamento,
         private readonly Auditoria $auditoria,
     ) {}
+
+    /**
+     * Dados de demonstração: os próximos laudos emitidos usam estes códigos de verificação, na ordem, para que o
+     * código impresso no PDF e no QR Code seja conhecido de antemão. As telas não usam este método.
+     *
+     * @param  list<string>  $codigos  ex.: ['ESCL-VGNT-R2'] (sem 0, O, 1 e I)
+     */
+    public function usarCodigos(array $codigos): static
+    {
+        $this->codigosDefinidos = array_map(fn ($c) => strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $c)), $codigos);
+
+        return $this;
+    }
 
     /** UC26 3: pré-visualização do laudo, sem número nem código (nada é gravado). */
     public function previa(Amostra $amostra): string
@@ -195,6 +211,10 @@ class EmissaoLaudos
     /** RN57: código de verificação impresso no laudo, ex.: 7KQ4-M2XP-9C. */
     private function novoCodigo(): string
     {
+        $definido = array_shift($this->codigosDefinidos);
+        if ($definido !== null && ! Laudo::where('codigo_verificacao', $definido)->exists()) {
+            return $definido;
+        }
         do {
             $codigo = collect(range(1, 10))->map(fn () => self::ALFABETO_CODIGO[random_int(0, strlen(self::ALFABETO_CODIGO) - 1)])->implode('');
         } while (Laudo::where('codigo_verificacao', $codigo)->exists());
