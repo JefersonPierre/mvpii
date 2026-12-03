@@ -61,6 +61,22 @@ coleta realizada (amostras aguardando o recebimento), outra agendada e uma de do
 laudo emitido, além dos dados do laboratório e do responsável técnico usados no laudo. Os preços são fictícios e os limites devem ser
 conferidos com o texto oficial antes do uso real.
 
+### Exemplos para a demonstração (Entregável 3)
+
+O `db:seed` (local e publicação de demonstração) também cria pelo menos um exemplo de cada situação do E3
+(`database/seeders/SituacoesExemploSeeder.php`), com datas relativas ao dia em que o banco foi criado:
+
+| Módulo | Onde ver | Exemplo |
+| --- | --- | --- |
+| MOD10 Celular e sincronização | Conflitos de sincronização (Recepção/Admin) | Conflito **pendente** (coleta da Clínica Bem Viver cancelada enquanto o coletor estava sem internet) e um conflito **descartado** (registro duplicado da Metalúrgica) |
+| MOD10 Medições de campo | Coletas / amostras da EMEF Maria Lúcia | Registro feito sem internet, com pH, cloro e foto; cloro de 0,1 mg/L (abaixo do limite) na cozinha; coleta da clínica enviada a ~350 m do ponto (**conferir localização**) |
+| MOD11 Roteiro | Roteiro do dia e `/campo` (coletor) | Hoje: 3 coletas agendadas (Clínica, Escola, Metalúrgica) + 1 realizada; amanhã: recoleta na cozinha da escola |
+| MOD12 Resultados | Resultados (Analista/Admin) | Amostra **Recebida** aguardando resultados (entrada da ETE), **Em revisão** (clínica, liberar como admin – RN53), **devolvida** para correção com motivo (caixa d’água, E. coli presente) |
+| MOD13 Laudos | Laudos e `/verificar-laudo` | Laudo retificado: `ESCL-SBST-RV` (rev. 1, **Substituído**) e `ESCL-VGNT-R2` (rev. 2, **Vigente**); `ESCL-NCNF-K2` Não conforme enviado por e-mail; `MTLR-NCNF-E3` Não conforme ainda não enviado; `PRMV-VGNT-26` Conforme |
+| MOD06 Consulta | Laudos → filtro Não conforme | Cozinha da escola (turbidez, cloro e coliformes) e efluente da Metalúrgica (DBO 180 mg/L > 120) |
+
+Código inexistente, para a mensagem "Laudo não encontrado": por exemplo `AAAA-BBBB-CC`.
+
 Cópia de segurança do banco local (RNF06): `php artisan banco:copiar` cria uma cópia em `storage/app/private/copias`
 (mantidas por 30 dias) e `php artisan banco:restaurar` lista as cópias e restaura a escolhida.
 

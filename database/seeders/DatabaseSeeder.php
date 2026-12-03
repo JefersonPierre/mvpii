@@ -32,7 +32,7 @@ class DatabaseSeeder extends Seeder
         // Em produção, o laboratório cadastra os seus.
         if (app()->environment('local') || config('laboratorio.demonstracao')) {
             $this->call([CatalogoExemploSeeder::class, AtendimentoExemploSeeder::class, ColetasExemploSeeder::class,
-                ResultadosExemploSeeder::class]);
+                SituacoesExemploSeeder::class, ResultadosExemploSeeder::class]);
         }
     }
 }
